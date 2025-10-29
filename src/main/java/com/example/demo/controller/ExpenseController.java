@@ -18,17 +18,41 @@ public class ExpenseController {
     private ExpenseService expenseService;
     
     @GetMapping("/dashboard")
-    public String dashboard(HttpSession session, Model model) {
+    public String dashboard(HttpSession session, Model model, 
+                          @RequestParam(required = false) Integer year,
+                          @RequestParam(required = false) Integer month) {
         User user = (User) session.getAttribute("user");
         if (user == null) return "redirect:/login";
         
-        List<Expense> expenses = expenseService.getExpensesByUser(user);
-        Double totalExpenses = expenseService.getTotalExpenses(user);
+        List<Expense> expenses;
+        Double totalExpenses;
+        
+        if (year != null && month != null) {
+            expenses = expenseService.getExpensesByUserAndMonth(user, year, month);
+            totalExpenses = expenseService.getTotalExpensesByMonth(user, year, month);
+        } else if (year != null) {
+            expenses = expenseService.getExpensesByUserAndYear(user, year);
+            totalExpenses = expenseService.getTotalExpensesByYear(user, year);
+        } else if (month != null) {
+            expenses = expenseService.getExpensesByUserAndMonthOnly(user, month);
+            totalExpenses = expenseService.getTotalExpensesByMonthOnly(user, month);
+        } else {
+            expenses = expenseService.getExpensesByUser(user);
+            totalExpenses = expenseService.getTotalExpenses(user);
+        }
+        
+        // Get monthly totals for current year
+        int currentYear = year != null ? year : java.time.LocalDate.now().getYear();
+        List<Object[]> monthlyTotals = expenseService.getMonthlyTotals(user, currentYear);
         
         model.addAttribute("expenses", expenses);
         model.addAttribute("totalExpenses", totalExpenses);
         model.addAttribute("user", user);
         model.addAttribute("newExpense", new Expense());
+        model.addAttribute("selectedYear", year);
+        model.addAttribute("selectedMonth", month);
+        model.addAttribute("monthlyTotals", monthlyTotals);
+        model.addAttribute("currentYear", currentYear);
         
         return "dashboard";
     }
