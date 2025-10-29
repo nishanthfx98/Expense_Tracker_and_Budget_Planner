@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Analytics - Expense Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">Expense Tracker</a>
+            <div class="navbar-nav me-auto">
+                <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+                <a class="nav-link" th:href="@{/budget}">Budget</a>
+                <a class="nav-link active" th:href="@{/analytics}">Analytics</a>
+                <a class="nav-link" th:href="@{/goals}">Goals</a>
+            </div>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Welcome, <span th:text="${user.username}"></span>!</span>
+                <a class="btn btn-outline-light" th:href="@{/logout}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Financial Overview Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card dashboard-card text-center">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Income</h6>
+                        <h4 class="text-success">₹<span th:text="${totalIncome}"></span></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card text-center">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Expenses</h6>
+                        <h4 class="text-danger">₹<span th:text="${totalExpenses}"></span></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card text-center">
+                    <div class="card-body">
+                        <h6 class="text-muted">Net Savings</h6>
+                        <h4 th:classappend="${totalSavings >= 0} ? 'text-success' : 'text-danger'">₹<span th:text="${totalSavings}"></span></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card text-center">
+                    <div class="card-body">
+                        <h6 class="text-muted">Goals Saved</h6>
+                        <h4 class="text-primary">₹<span th:text="${goalsSaved}"></span></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Financial Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-body text-center">
+                        <h5>Financial Status: 
+                            <span class="badge" 
+                                  th:classappend="${financialStatus == 'Saving Money'} ? 'bg-success' : (${financialStatus == 'Breaking Even'} ? 'bg-warning' : 'bg-danger')"
+                                  th:text="${financialStatus}"></span>
+                        </h5>
+                        <div class="progress mt-3" style="height: 20px;">
+                            <div class="progress-bar bg-success" th:style="'width: ' + ${totalIncome > 0 ? (totalIncome - totalExpenses) / totalIncome * 100 : 0} + '%'"></div>
+                        </div>
+                        <small class="text-muted mt-2 d-block">Savings Rate: <span th:text="${totalIncome > 0 ? #numbers.formatDecimal((totalIncome - totalExpenses) / totalIncome * 100, 1, 1) : 0}"></span>%</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <!-- Add Income Form -->
+            <div class="col-md-4">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5>Add Income</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/income/add}" th:object="${newIncome}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">Income Source</label>
+                                <input type="text" class="form-control" th:field="*{source}" placeholder="e.g., Salary, Freelance" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Amount (₹)</label>
+                                <input type="number" step="0.01" class="form-control" th:field="*{amount}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Date</label>
+                                <input type="date" class="form-control" th:field="*{date}">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Add Income</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Recent Income -->
+                <div class="card dashboard-card mt-3">
+                    <div class="card-header">
+                        <h5>Recent Income</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(incomes)}" class="text-center text-muted">
+                            No income recorded yet.
+                        </div>
+                        <div th:if="${!#lists.isEmpty(incomes)}">
+                            <div th:each="income : ${#lists.size(incomes) > 3 ? incomes.subList(0, 3) : incomes}" class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <small class="fw-bold" th:text="${income.source}"></small><br>
+                                    <small class="text-muted" th:text="${income.date}"></small>
+                                </div>
+                                <div>
+                                    <span class="text-success fw-bold">₹<span th:text="${income.amount}"></span></span>
+                                    <a th:href="@{/income/delete/{id}(id=${income.id})}" class="btn btn-sm btn-outline-danger ms-1" onclick="return confirm('Delete this income?')">×</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Expense Breakdown -->
+            <div class="col-md-8">
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <h5>Expense Breakdown</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#maps.isEmpty(categoryExpenses)}" class="text-center text-muted">
+                            No expense data available. Start adding expenses to see breakdown!
+                        </div>
+                        
+                        <div th:if="${!#maps.isEmpty(categoryExpenses)}">
+                            <div th:each="entry : ${categoryExpenses}" class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold" th:text="${entry.key}"></span>
+                                    <span class="fw-bold">₹<span th:text="${entry.value}"></span></span>
+                                </div>
+                                
+                                <div class="progress mb-1">
+                                    <div class="progress-bar bg-danger" 
+                                         th:style="'width: ' + ${entry.value / totalExpenses * 100} + '%'">
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted" th:text="${#numbers.formatDecimal(entry.value / totalExpenses * 100, 1, 1)} + '% of expenses'"></small>
+                                    <small class="text-muted" th:text="${totalIncome > 0 ? #numbers.formatDecimal(entry.value / totalIncome * 100, 1, 1) + '% of income' : ''}"></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

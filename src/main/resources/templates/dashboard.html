@@ -8,10 +8,12 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
-            <a class="navbar-brand" href="#">💰 Expense Tracker</a>
+            <a class="navbar-brand" href="#">Expense Tracker</a>
             <div class="navbar-nav me-auto">
                 <a class="nav-link active" th:href="@{/dashboard}">Dashboard</a>
                 <a class="nav-link" th:href="@{/budget}">Budget</a>
+                <a class="nav-link" th:href="@{/analytics}">Analytics</a>
+                <a class="nav-link" th:href="@{/goals}">Goals</a>
             </div>
             <div class="navbar-nav ms-auto">
                 <span class="navbar-text me-3">Welcome, <span th:text="${user.username}"></span>!</span>
@@ -25,7 +27,7 @@
             <div class="col-md-4">
                 <div class="card dashboard-card">
                     <div class="card-header">
-                        <h5>➕ Add New Expense</h5>
+                        <h5>Add New Expense</h5>
                     </div>
                     <div class="card-body">
                         <form th:action="@{/expense/add}" th:object="${newExpense}" method="post">
@@ -74,8 +76,8 @@
             <div class="col-md-8">
                 <div class="card dashboard-card">
                     <div class="card-header d-flex justify-content-between">
-                        <h5>📈 Your Expenses</h5>
-                        <span class="badge bg-light text-dark">Total: ₹<span th:text="${totalExpenses}"></span></span>
+                        <h5>Your Expenses</h5>
+                        <span class="badge bg-primary">Total: ₹<span th:text="${totalExpenses}"></span></span>
                     </div>
                     <div class="card-body">
                         <div th:if="${#lists.isEmpty(expenses)}" class="text-center text-muted">
